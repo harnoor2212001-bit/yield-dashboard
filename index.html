@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yield Beyond the Ticker</title>
+<style>
+  :root { --ink:#16283a; --paper:#fff; --line:#cdd8e2; --blue:#2f6690; --orange:#c4571b; }
+  body { margin:0; font:17px/1.6 Georgia, serif; color:var(--ink); background:var(--paper); }
+  header, section, footer { max-width:1200px; margin:0 auto; padding:24px 16px; }
+  h1 { font-size:2.4rem; margin:0; line-height:1.15; border-bottom:6px solid var(--orange); padding-bottom:12px; }
+  h2 { font-size:1.35rem; }
+  p, li { max-width:75ch; }
+  nav button { font:inherit; background:none; border:0; border-bottom:4px solid transparent; padding:8px 14px; cursor:pointer; color:var(--blue); }
+  nav button[aria-pressed="true"] { border-color:var(--orange); color:var(--ink); }
+  .frame { overflow-x:auto; border:1px solid var(--line); }
+  iframe { width:1200px; height:830px; border:0; display:block; }
+  a { color:var(--blue); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Yield Beyond the Ticker</h1>
+  <p>Where does residential property still pay as a fixed-income alternative? This project compares estimated rental yields in U.S. counties over 100,000 people with mortgage rates and the 10-year Treasury.</p>
+</header>
+
+<section>
+  <nav aria-label="Dashboards">
+    <button type="button" data-i="0" aria-pressed="true">Market screener</button>
+    <button type="button" data-i="1" aria-pressed="false">Yield vs growth</button>
+    <button type="button" data-i="2" aria-pressed="false">Trends and bedrooms</button>
+  </nav>
+  <div class="frame"><iframe id="viz" title="Tableau dashboard"></iframe></div>
+</section>
+
+<section>
+  <h2>Research questions</h2>
+  <ol>
+    <li>Which counties have the highest gross and net rental yields?</li>
+    <li>Where is the net cap rate above the cost of debt?</li>
+    <li>Where do net cap rates offer a premium over the 10-year Treasury?</li>
+    <li>Is higher yield associated with weaker growth?</li>
+    <li>How sensitive are returns to rates, taxes and insurance?</li>
+  </ol>
+  <h2>Findings at default assumptions</h2>
+  <ul>
+    <li>35 of 607 counties have net cap rates above the 5.02% Treasury yield.</li>
+    <li>Only 3 have positive leverage at a 7.21% mortgage rate.</li>
+    <li>Population growth has a very weak relationship with cap rate.</li>
+  </ul>
+  <h2>Method and limits</h2>
+  <p>Rent is the HUD FY2027 3-bedroom Fair Market Rent and home value is Zillow’s single-family index. Operating costs are assumptions: $250 monthly utilities, 6% vacancy, 8% management, 10% maintenance and 0.6% insurance, with 25% down. Property tax rates come from Census data. Metro-wide rents can overstate yields in lower-priced counties. Connecticut and Puerto Rico are excluded.</p>
+</section>
+
+<footer>
+  <h2>Sources</h2>
+  <p><a href="https://www.huduser.gov/portal/datasets/fmr.html">HUD Fair Market Rents</a>, <a href="https://www.zillow.com/research/data/">Zillow Research Data</a>, <a href="https://fred.stlouisfed.org/">FRED</a>, <a href="https://data.census.gov/">U.S. Census Bureau ACS</a></p>
+</footer>
+
+<script>
+  // Paste each dashboard's Tableau Public share link between the quotes.
+  const LINKS = [
+    "https://public.tableau.com/views/FinalProject-RealEstateYield/MarketScreener?:language=en-US&publish=yes&:sid=&:redirect=auth&:display_count=n&:origin=viz_share_link",  // Market screener
+    "https://public.tableau.com/shared/R2MQR5SGP?:display_count=n&:origin=viz_share_link",  // Yield vs growth
+    "https://public.tableau.com/views/FinalProject-RealEstateYield/TrendsBedrooms?:language=en-US&:sid=&:redirect=auth&:display_count=n&:origin=viz_share_link"   // Trends and bedrooms
+  ];
+  const viz = document.getElementById('viz');
+  const buttons = document.querySelectorAll('nav button');
+  function show(i) {
+    const url = LINKS[i].split('?')[0];
+    if (url) { viz.removeAttribute('srcdoc'); viz.src = url + '?:showVizHome=no&:embed=true'; }
+    else { viz.srcdoc = '<p style="font:18px Georgia;padding:24px">Add this dashboard’s link in index.html.</p>'; }
+    buttons.forEach((b, n) => b.setAttribute('aria-pressed', n === i));
+  }
+  buttons.forEach(b => b.addEventListener('click', () => show(Number(b.dataset.i))));
+  show(0);
+</script>
+</body>
+</html>
